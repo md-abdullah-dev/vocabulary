@@ -1929,7 +1929,7 @@ function seededRng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;
  return((t^t>>>14)>>>0)/4294967296;};}
 function shuffledCopy(arr,rng){var a=arr.slice();
  for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function uniqueWords(pool,n,rng){
+function pickUnique(pool,n,rng){
  var seen={},out=[],sh=shuffledCopy(pool,rng);
  for(var i=0;i<sh.length&&out.length<n;i++){
   if(!seen[sh[i][0]]&&fieldsOf(sh[i]).bn){seen[sh[i][0]]=1;out.push(sh[i]);}}
@@ -2054,7 +2054,7 @@ function showModelSetup(){
  document.getElementById("examExit").onclick=exitExam;
  [25,50].forEach(function(n){
   document.getElementById("model"+n).onclick=function(){
-   startExam("model",uniqueWords(poolFor(getQuizCat()),n,Math.random),n*30);};});}
+   startExam("model",pickUnique(poolFor(getQuizCat()),n,Math.random),n*30);};});}
 function startDaily(){
  var d=dailyState(),today=todayStr();
  if(d&&d.date===today){
@@ -2065,7 +2065,7 @@ function startDaily(){
    '</b>। কাল আবার নতুন ১০টি শব্দ আসবে। 🔥</p>';
   document.getElementById("examExit").onclick=exitExam;return;}
  var rng=seededRng(hash("daily-"+today));
- startExam("daily",uniqueWords(DATA,10,rng),0);}
+ startExam("daily",pickUnique(DATA,10,rng),0);}
 function wrongEntries(){
  return DATA.filter(function(e){return wrongWords.has(keyOf(e));});}
 function renderWrong(){
@@ -2090,7 +2090,7 @@ function startWrongQuiz(){
  var entries=wrongEntries();
  if(!entries.length){alert("ভুল শব্দের তালিকা খালি — আগে কুইজ দাও!");return;}
  document.querySelector('#bottomNav button[data-view="quiz"]').click();
- startExam("wrong",uniqueWords(entries,Math.min(entries.length,50),Math.random),0);}
+ startExam("wrong",pickUnique(entries,Math.min(entries.length,50),Math.random),0);}
 document.getElementById("modelCard").onclick=showModelSetup;
 document.getElementById("dailyCard").onclick=startDaily;
 document.getElementById("wrongPracticeQuiz").onclick=startWrongQuiz;
