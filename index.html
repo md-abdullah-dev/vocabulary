@@ -282,14 +282,8 @@ footer{margin:30px 0 10px;color:var(--muted);font-size:13.5px;text-align:center;
 
 /* home page model/daily cards */
 (function(){
- function go(id){document.querySelector('#bottomNav button[data-view="quiz"]').click();
-  setTimeout(function(){document.getElementById(id).click();},60);}
- document.getElementById("homeModelCard").onclick=function(){go("modelCard");};
- document.getElementById("homeDailyCard").onclick=function(){go("dailyCard");};
- function sync(){var a=document.getElementById("modelBest"),b=document.getElementById("dailyState");
-  if(a)document.getElementById("homeModelBest").textContent=a.textContent;
-  if(b)document.getElementById("homeDailyState").textContent=b.textContent;}
- sync();setInterval(sync,2000);
+ document.getElementById("homeModelCard").onclick=function(){showModelSetup();};
+ document.getElementById("homeDailyCard").onclick=function(){startDaily();};
 })();
 
 /* ---------- bottom nav ---------- */
@@ -525,6 +519,7 @@ nav.bottom button .ni{font-size:20px!important;line-height:1.15}
 nav.bottom{background:linear-gradient(135deg,#0f766e,#115e59)!important}
 nav.bottom button{color:rgba(255,255,255,.78)!important}
 nav.bottom button.on{color:#fff!important;background:rgba(255,255,255,.18)!important}
+#view-dict.examopen>*:not(#examBody){display:none!important}
 </style>
 </head>
 <body>
@@ -557,6 +552,7 @@ nav.bottom button.on{color:#fff!important;background:rgba(255,255,255,.18)!impor
       <button class="modecard" id="homeModelCard"><b>📝 মডেল টেস্ট</b><span>২৫ / ৫০ MCQ · টাইমারসহ · শেষে রেজাল্ট ও ভুলের ব্যাখ্যা</span><span id="homeModelBest"></span></button>
       <button class="modecard daily" id="homeDailyCard"><b>🌅 আজকের চ্যালেঞ্জ</b><span>প্রতিদিন ১০টি শব্দ · দিনে একবার</span><span id="homeDailyState"></span></button>
     </div>
+    <div id="examBody" style="display:none"></div>
 
     <div class="cats" id="cats"></div>
 
@@ -621,11 +617,6 @@ nav.bottom button.on{color:#fff!important;background:rgba(255,255,255,.18)!impor
         <button class="chip on" id="quizModeMcq">✅ অর্থ বেছে নাও (MCQ)</button>
         <button class="chip" id="quizModeSpell">✍️ বানান লিখো (Spelling)</button>
       </div>
-      <div class="modecards">
-        <button class="modecard" id="modelCard"><b>📝 মডেল টেস্ট</b><span>২৫ / ৫০ MCQ · টাইমারসহ · শেষে রেজাল্ট ও ভুলের ব্যাখ্যা</span><span id="modelBest"></span></button>
-        <button class="modecard daily" id="dailyCard"><b>🌅 আজকের চ্যালেঞ্জ</b><span>প্রতিদিন ১০টি শব্দ · দিনে একবার</span><span id="dailyState"></span></button>
-      </div>
-      <div id="examBody" style="display:none"></div>
       <div class="filters" id="quizCats"></div>
       <div class="quizmeta" id="quizMeta"></div>
       <div id="quizBody"></div>
@@ -1709,14 +1700,8 @@ seqRenderCats();seqRenderToggles();seqRender(0,false);
 
 /* home page model/daily cards */
 (function(){
- function go(id){document.querySelector('#bottomNav button[data-view="quiz"]').click();
-  setTimeout(function(){document.getElementById(id).click();},60);}
- document.getElementById("homeModelCard").onclick=function(){go("modelCard");};
- document.getElementById("homeDailyCard").onclick=function(){go("dailyCard");};
- function sync(){var a=document.getElementById("modelBest"),b=document.getElementById("dailyState");
-  if(a)document.getElementById("homeModelBest").textContent=a.textContent;
-  if(b)document.getElementById("homeDailyState").textContent=b.textContent;}
- sync();setInterval(sync,2000);
+ document.getElementById("homeModelCard").onclick=function(){showModelSetup();};
+ document.getElementById("homeDailyCard").onclick=function(){startDaily();};
 })();
 
 /* ---------- bottom nav ---------- */
@@ -1969,10 +1954,8 @@ function makeExamQuestions(entries,rng){
 var exam=null;
 function examEls(show){
  document.getElementById("examBody").style.display=show?"block":"none";
- ["quizCats","quizMeta","quizBody"].forEach(function(id){
-  document.getElementById(id).style.display=show?"none":"";});
- document.querySelector(".quizmodes").style.display=show?"none":"";
- document.querySelector(".modecards").style.display=show?"none":"";}
+ document.getElementById("view-dict").classList.toggle("examopen",show);
+ if(show)window.scrollTo({top:0,behavior:"smooth"});}
 function stopExamTimer(){if(exam&&exam.timerId){clearInterval(exam.timerId);exam.timerId=null;}}
 function exitExam(){stopExamTimer();exam=null;examEls(false);renderExamCards();}
 function fmtTime(sec){sec=Math.max(0,Math.round(sec));
@@ -1982,9 +1965,9 @@ function dailyState(){try{return JSON.parse(localStorage.getItem("shobdo-daily")
 function renderExamCards(){
  var best=modelBest(),parts=[];
  [25,50].forEach(function(n){if(best[n]!=null)parts.push(bnNum(n)+" MCQ-তে সেরা: "+bnNum(best[n])+"/"+bnNum(n));});
- document.getElementById("modelBest").textContent=parts.length?parts.join(" · "):"";
+ document.getElementById("homeModelBest").textContent=parts.length?parts.join(" · "):"";
  var d=dailyState(),today=todayStr();
- document.getElementById("dailyState").textContent=
+ document.getElementById("homeDailyState").textContent=
   (d&&d.date===today)?"✅ আজ শেষ — স্কোর "+bnNum(d.score)+"/"+bnNum(d.total):"আজ এখনো বাকি আছে";
 }
 function startExam(kind,entries,limitSec){
@@ -2110,10 +2093,8 @@ function renderWrong(){
 function startWrongQuiz(){
  var entries=wrongEntries();
  if(!entries.length){alert("ভুল শব্দের তালিকা খালি — আগে কুইজ দাও!");return;}
- document.querySelector('#bottomNav button[data-view="quiz"]').click();
+ document.querySelector('#bottomNav button[data-view="dict"]').click();
  startExam("wrong",pickUnique(entries,Math.min(entries.length,50),Math.random),0);}
-document.getElementById("modelCard").onclick=showModelSetup;
-document.getElementById("dailyCard").onclick=startDaily;
 document.getElementById("wrongPracticeQuiz").onclick=startWrongQuiz;
 document.getElementById("wrongPracticeCards").onclick=function(){
  var entries=wrongEntries();
