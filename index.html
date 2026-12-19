@@ -340,6 +340,8 @@ nav.bottom button{font-size:10.5px}
 .vpager .chip:disabled{opacity:.4;cursor:default}
 .examfilters{margin-top:10px}
 .sharebtn{border-color:var(--violet);color:var(--violet)}
+.speakbtn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--teal-soft);color:var(--teal2);font-size:16px;flex:0 0 auto;margin-left:auto}
+.speakbtn:active{transform:scale(.92);background:var(--teal);color:#fff}
 /* মোবাইলে সবকিছু এক পৃষ্ঠায় / mobile-friendly (Abdullah 2026-12-19) */
 @media(max-width:719px){
  .sheet{max-height:100dvh;padding:6px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -829,7 +831,7 @@ function cardHTML(e){
  var f=fieldsOf(e);
  return '<button class="wcard" data-key="'+esc(keyOf(e))+'">'+
   '<span class="r1"><span class="w">'+esc(e[0])+'</span><span class="ipa">'+esc(e[4])+'</span>'+
-  '<span class="badges">'+badges(e)+'</span></span>'+
+  '<span class="badges">'+badges(e)+'</span><span class="speakbtn" role="button" aria-label="উচ্চারণ শুনো" title="উচ্চারণ শুনো">🔊</span></span>'+
   '<span class="bn" style="display:block">'+esc(f.bn)+'</span>'+
   '<span class="def" style="display:block">'+esc(f.def)+'</span></button>';
 }
@@ -877,7 +879,7 @@ document.getElementById("listPager").addEventListener("click",function(ev){
  document.getElementById("resultInfo").scrollIntoView({behavior:"smooth",block:"start"});
 });
 listEl.addEventListener("click",function(ev){
- var c=ev.target.closest(".wcard");if(c)openDetail(c.getAttribute("data-key"));
+ var c=ev.target.closest(".wcard");if(!c)return; if(ev.target.closest(".speakbtn")){var en=findEntry(c.getAttribute("data-key"));if(en)speak(en[0],"en-GB");return;} openDetail(c.getAttribute("data-key"));
 });
 
 /* search + suggestions */
@@ -1363,7 +1365,7 @@ function renderFavs(){
  document.getElementById("favEmpty").style.display=favEntries.length?"none":"block";
 }
 document.getElementById("favList").addEventListener("click",function(ev){
- var c=ev.target.closest(".wcard");if(c)openDetail(c.getAttribute("data-key"));
+ var c=ev.target.closest(".wcard");if(!c)return; if(ev.target.closest(".speakbtn")){var en=findEntry(c.getAttribute("data-key"));if(en)speak(en[0],"en-GB");return;} openDetail(c.getAttribute("data-key"));
 });
 
 /* ---------- ধারাবাহিকতা ও ব্যাজ ---------- */
