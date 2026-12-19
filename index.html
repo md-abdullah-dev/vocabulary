@@ -207,9 +207,9 @@ h1 .accent{color:var(--teal)}
 .opts{display:grid;gap:10px;margin-top:16px}
 @media(min-width:640px){.opts{grid-template-columns:1fr 1fr}}
 .opt{text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:15px 17px;font-size:17px;font-weight:600;min-height:56px}
-.opt.correct{border-color:var(--teal);background:var(--teal-soft)}
-.opt.wrong{border-color:var(--rose);background:var(--rose-soft)}
-.opt:disabled{opacity:.85;cursor:default}
+.opt.correct{border-color:#15803d;background:#16a34a;color:#fff;font-weight:800;box-shadow:0 4px 14px rgba(22,163,74,.45)}
+.opt.wrong{border-color:#b91c1c;background:#dc2626;color:#fff;font-weight:800;box-shadow:0 4px 14px rgba(220,38,38,.45)}
+.opt:disabled{opacity:1;cursor:default}.opt:disabled:not(.correct):not(.wrong){opacity:.5}
 .quizmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .progressbar{height:14px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:8px 0 4px}
 .progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#17a589);border-radius:99px;transition:width .5s}
@@ -1440,8 +1440,8 @@ function nextQuiz(){
    else{quiz.streak=0;markWrong(e);}
    document.querySelectorAll("#quizBody .opt").forEach(function(x){
      x.disabled=true;
-     if(x.getAttribute("data-v")===correct)x.classList.add("correct");
-     else if(x===b)x.classList.add("wrong");
+     if(x.getAttribute("data-v")===correct){x.classList.add("correct");x.textContent="✅ "+x.textContent+"  ← সঠিক উত্তর";}
+     else if(x===b){x.classList.add("wrong");x.textContent="❌ "+x.textContent+"  ← তোমার উত্তর";}
    });
    var ex=exampleFor(e);
    document.getElementById("quizFeed").innerHTML=
