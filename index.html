@@ -457,6 +457,19 @@ nav.bottom button{font-size:10.5px}
  .seqhint{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.modecards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@media(max-width:560px){.modecards{grid-template-columns:1fr}}
+.modecard{text-align:left;background:linear-gradient(130deg,var(--teal),var(--teal2));color:#fff;border-radius:18px;padding:16px 18px;box-shadow:var(--shadow-sm)}
+.modecard.daily{background:linear-gradient(130deg,#5b4bc4,#be3455)}
+.modecard b{font-size:18px;display:block}
+.modecard span{font-size:14px;opacity:.92;display:block;margin-top:3px}
+.examtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
+.examtimer{font-weight:800;font-size:18px;color:var(--rose)}
+.wrongrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
+.wrongrow .ww{font-weight:700;font-size:17px}
+.wrongrow .wb{color:var(--muted);font-size:14.5px}
+.explain{margin-top:8px;font-size:15.5px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -555,6 +568,11 @@ nav.bottom button{font-size:10.5px}
         <button class="chip on" id="quizModeMcq">✅ অর্থ বেছে নাও (MCQ)</button>
         <button class="chip" id="quizModeSpell">✍️ বানান লিখো (Spelling)</button>
       </div>
+      <div class="modecards">
+        <button class="modecard" id="modelCard"><b>📝 মডেল টেস্ট</b><span>২৫ / ৫০ MCQ · টাইমারসহ · শেষে রেজাল্ট ও ভুলের ব্যাখ্যা</span><span id="modelBest"></span></button>
+        <button class="modecard daily" id="dailyCard"><b>🌅 আজকের চ্যালেঞ্জ</b><span>প্রতিদিন ১০টি শব্দ · দিনে একবার</span><span id="dailyState"></span></button>
+      </div>
+      <div id="examBody" style="display:none"></div>
       <div class="filters" id="quizCats"></div>
       <div class="quizmeta" id="quizMeta"></div>
       <div id="quizBody"></div>
@@ -597,6 +615,14 @@ nav.bottom button{font-size:10.5px}
       <p class="sub" id="overallText"></p>
       <div class="d-label" style="margin-top:18px">লেভেল অনুযায়ী শেখা</div>
       <div id="levelProgress"></div>
+      <div class="d-label" style="margin-top:18px">❌ ভুল শব্দ (Wrong Words)</div>
+      <p class="sub" id="wrongInfo"></p>
+      <div id="wrongList"></div>
+      <div class="deckrow" style="justify-content:flex-start">
+        <button class="deckbtn know" id="wrongPracticeQuiz">🎯 ভুল শব্দের কুইজ</button>
+        <button class="deckbtn next" id="wrongPracticeCards">🃏 ফ্ল্যাশকার্ডে পড়ো</button>
+        <button class="deckbtn dont" id="wrongClear">সব মুছে ফেলো</button>
+      </div>
       <div class="deckrow" style="justify-content:flex-start">
         <button class="deckbtn next" id="resetBtn">অগ্রগতি মুছে ফেলো</button>
       </div>
@@ -663,6 +689,9 @@ function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>
 function loadSet(k){try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"));}catch(e){return new Set();}}
 function saveSet(k,s){try{localStorage.setItem(k,JSON.stringify(Array.from(s)));}catch(e){}}
 var favs=loadSet("shobdo-fav"), learned=loadSet("shobdo-learned");
+var wrongWords=loadSet("shobdo-wrong");
+function markWrong(e){wrongWords.add(keyOf(e));saveSet("shobdo-wrong",wrongWords);if(typeof renderWrong==="function")renderWrong();}
+function markRight(e){if(wrongWords.delete(keyOf(e))){saveSet("shobdo-wrong",wrongWords);if(typeof renderWrong==="function")renderWrong();}}
 
 /* theme */
 var themeBtn=document.getElementById("themeBtn");
@@ -674,34 +703,55 @@ themeBtn.onclick=function(){applyTheme(document.documentElement.getAttribute("da
 
 /* example sentence generator (original templates) */
 var TPL={
- n:[["The {w} plays an important role in our lives.","আমাদের জীবনে {b} গুরুত্বপূর্ণ ভূমিকা রাখে।"],
-    ["We learned about the {w} in today's class.","আজকের ক্লাসে আমরা {b} সম্পর্কে শিখেছি।"],
-    ["She wrote a short paragraph about the {w}.","সে {b} নিয়ে একটি ছোট অনুচ্ছেদ লিখেছে।"],
-    ["The {w} is a common topic in examinations.","পরীক্ষায় {b} একটি সাধারণ বিষয়।"],
-    ["Everyone should know about the {w}.","সবার {b} সম্পর্কে জানা উচিত।"],
-    ["They discussed the {w} at the meeting.","সভায় তারা {b} নিয়ে আলোচনা করেছে।"]],
- v:[["Please {w} carefully and patiently.","অনুগ্রহ করে সাবধানে ও ধৈর্য ধরে {b}।"],
-    ["We need to {w} every day.","আমাদের প্রতিদিন {b} দরকার।"],
-    ["He wants to {w} as soon as possible.","সে যত তাড়াতাড়ি সম্ভব {b} চায়।"],
-    ["It is not easy to {w} in this situation.","এই পরিস্থিতিতে {b} সহজ নয়।"],
-    ["You should {w} before it is too late.","দেরি হয়ে যাওয়ার আগেই তোমার {b} উচিত।"]],
- a:[["The result was really {w}.","ফলাফলটি সত্যিই {b} ছিল।"],
-    ["It was a {w} experience for everyone.","সবার জন্য এটি একটি {b} অভিজ্ঞতা ছিল।"],
-    ["This is a {w} example for students.","শিক্ষার্থীদের জন্য এটি একটি {b} উদাহরণ।"],
-    ["She gave a {w} answer in the viva.","ভাইভায় সে একটি {b} উত্তর দিয়েছে।"]],
- r:[["He completed the work {w}.","সে {b} কাজটি শেষ করেছে।"],
-    ["She answered the question {w}.","সে {b} প্রশ্নটির উত্তর দিয়েছে।"],
-    ["Please read the passage {w}.","অনুগ্রহ করে অনুচ্ছেদটি {b} পড়ো।"]]
+ n:[["The {w} is something every student should understand clearly.","প্রতিটি ছাত্রের {b} সম্পর্কে পরিষ্কার ধারণা থাকা উচিত।"],
+    ["We talked about the {w} in class today.","আজ ক্লাসে আমরা {b} নিয়ে আলোচনা করেছি।"],
+    ["Can you explain the {w} in simple words?","তুমি কি সহজ কথায় {b} বুঝিয়ে বলতে পারো?"],
+    ["The teacher gave an example of the {w}.","শিক্ষক {b}-এর একটি উদাহরণ দিয়েছেন।"],
+    ["I read about the {w} in a book yesterday.","গতকাল আমি একটি বইয়ে {b} সম্পর্কে পড়েছি।"],
+    ["Knowing about the {w} will help you in the exam.","{b} সম্পর্কে জানা থাকলে পরীক্ষায় কাজে লাগবে।"]],
+ v:[["Try to {w} it step by step.","ধাপে ধাপে {b} চেষ্টা করো।"],
+    ["She {third} very well.","সে খুব ভালোভাবে {b}।"],
+    ["They {past} it yesterday.","তারা গতকাল {b}।"],
+    ["He is {ing} right now.","সে এখনই {b}।"],
+    ["You should {w} before the exam.","পরীক্ষার আগে তোমার {b} উচিত।"],
+    ["We can {w} together.","আমরা একসাথে {b} পারি।"]],
+ a:[["This is a very {w} point to remember.","এটি মনে রাখার মতো খুবই {b} একটি বিষয়।"],
+    ["Her answer was {w} and clear.","তার উত্তরটি ছিল {b} ও পরিষ্কার।"],
+    ["It is {w} to practise every day.","প্রতিদিন অনুশীলন করা {b}।"],
+    ["He gave a {w} example in class.","সে ক্লাসে একটি {b} উদাহরণ দিয়েছে।"],
+    ["The result looks {w}.","ফলাফলটি {b} মনে হচ্ছে।"]],
+ r:[["Please read the question {w}.","অনুগ্রহ করে প্রশ্নটি {b} পড়ো।"],
+    ["She answered {w} and confidently.","সে {b} ও আত্মবিশ্বাসের সাথে উত্তর দিয়েছে।"],
+    ["He finished the work {w}.","সে কাজটি {b} শেষ করেছে।"],
+    ["Speak {w} so everyone can understand.","{b} বলো যাতে সবাই বুঝতে পারে।"]],
+ x:[["People often say \"{w}\" in everyday English.","দৈনন্দিন ইংরেজিতে লোকেরা প্রায়ই \"{w}\" বলে, যার অর্থ {b}।"],
+    ["In the exam, \"{w}\" means {b}.","পরীক্ষায় \"{w}\" মানে {b}।"]]
 };
+function verbFormOf(w,kind){
+ if(kind==="past"&&IRREG[w])return IRREG[w].split(",")[0].split("/")[0].trim();
+ if(kind==="past")return /e$/.test(w)?w+"d":(/[^aeiou]y$/.test(w)?w.slice(0,-1)+"ied":w+"ed");
+ if(kind==="ing")return /ie$/.test(w)?w.slice(0,-2)+"ying":(/[^e]e$/.test(w)?w.slice(0,-1)+"ing":w+"ing");
+ return /(s|x|z|ch|sh)$/.test(w)?w+"es":(/[^aeiou]y$/.test(w)?w.slice(0,-1)+"ies":w+"s");
+}
 function exampleFor(e){
  var ov=OVERRIDES[keyOf(e)];
  if(ov&&ov.ex)return{en:ov.ex,bn:ov.exbn};
- var firstBn=(e[6].split(",")[0]||e[6]).trim();
- var tpl=TPL[e[1]];
- if(!tpl)return{en:"The word \""+e[0]+"\" is used very often in English.",
-   bn:"“"+firstBn+"” অর্থে \""+e[0]+"\" শব্দটি ইংরেজিতে খুব বেশি ব্যবহৃত হয়।"};
+ var firstBn=(fieldsOf(e).bn.split(",")[0]||e[6]).trim();
+ if(e[10])return{en:e[10],bn:"বাংলা অর্থ: "+fieldsOf(e).bn};
+ var tpl=(e[0].indexOf(" ")>=0)?TPL.x:TPL[e[1]];
+ if(!tpl)return{en:"\""+e[0]+"\" — "+fieldsOf(e).def,
+   bn:"\""+e[0]+"\" মানে: "+fieldsOf(e).bn};
  var t=tpl[hash(e[0]+e[1])%tpl.length];
- return{en:t[0].replace("{w}",e[0]),bn:t[1].replace("{b}",firstBn)};
+ return{en:t[0].replace("{w}",e[0]).replace("{past}",verbFormOf(e[0],"past"))
+   .replace("{ing}",verbFormOf(e[0],"ing")).replace("{third}",verbFormOf(e[0],"third")),
+  bn:t[1].replace("{w}",e[0]).replace("{b}",firstBn)};
+}
+function explainHTML(e){
+ var f=fieldsOf(e);
+ return '<div class="explain">📌 <b>'+esc(e[0])+'</b> ('+POS_BN[e[1]]+' · লেভেল '+e[2]+') — অর্থ: <b>'+esc(f.bn)+'</b>'+
+  '<div class="en" style="margin-top:4px">'+esc(f.def)+'</div>'+
+  (f.syn?'<div style="margin-top:4px">সমার্থক: '+esc(f.syn)+'</div>':"")+
+  (f.ant?'<div>বিপরীত: '+esc(f.ant)+'</div>':"")+'</div>';
 }
 function fieldsOf(e){
  var ov=OVERRIDES[keyOf(e)]||{};
@@ -1060,7 +1110,8 @@ function detailBodyHTML(e,withClose){
    '<button class="abtn us js-us">🔊 US</button>'+
    '<button class="abtn small js-ex">🔊 বাক্যটি শুনো</button>'+
    '<button class="abtn small js-slow">🐢 ধীরে শুনো</button>'+
-   '<button class="abtn small js-copy">📋 কপি করো</button></div></div>'+
+   '<button class="abtn small js-copy">📋 কপি করো</button>'+
+   '<button class="abtn small js-link">🔗 লিংক কপি</button></div></div>'+
 
   '<div class="d-sec"><div class="d-label">বাংলা অর্থ</div><div class="d-bn">'+esc(f.bn)+'</div></div>'+
   '<div class="d-sec"><div class="d-label">ইংরেজি অর্থ (English meaning)</div><div class="d-def en">'+esc(f.def)+'</div></div>'+
@@ -1162,6 +1213,15 @@ function wireDetail(root,e,refresh){
    favs.has(k)?favs.delete(k):favs.add(k);saveSet("shobdo-fav",favs);refresh();};
  root.querySelector(".js-learn").onclick=function(){
    if(learned.has(k))learned.delete(k);else{learned.add(k);markStudyDay();}saveSet("shobdo-learned",learned);refresh();};
+ var linkBtn=root.querySelector(".js-link");
+ if(linkBtn)linkBtn.onclick=function(){
+   var url=location.href.split("#")[0]+"#word="+encodeURIComponent(e[0]);
+   function doneL(){linkBtn.textContent="✓ লিংক কপি হয়েছে";setTimeout(function(){linkBtn.textContent="🔗 লিংক কপি";},1600);}
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(doneL,function(){});
+   else{var ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity="0";
+     document.body.appendChild(ta);ta.select();try{document.execCommand("copy");doneL();}catch(err){}
+     document.body.removeChild(ta);}
+ };
  var shareBtn=root.querySelector(".js-share");if(shareBtn)shareBtn.onclick=function(){shareWordCard(e);};
  root.querySelectorAll(".synchip").forEach(function(ch){
    ch.onclick=function(){
@@ -1175,13 +1235,15 @@ function wireDetail(root,e,refresh){
 }
 function openDetail(k){
  var e=findEntry(k);if(!e)return;
+ try{history.replaceState(null,"","#word="+encodeURIComponent(e[0]));}catch(err){}
  detailEl.innerHTML=detailBodyHTML(e,true);
  overlay.classList.add("open");
  document.body.style.overflow="hidden";
  document.getElementById("closeBtn").onclick=closeDetail;
  wireDetail(detailEl,e,function(){openDetail(k);renderList();renderFavs();renderProgress();});
 }
-function closeDetail(){overlay.classList.remove("open");document.body.style.overflow="";}
+function closeDetail(){overlay.classList.remove("open");document.body.style.overflow="";
+ if(location.hash.indexOf("#word=")===0){try{history.replaceState(null,"",location.pathname+location.search);}catch(err){}}}
 overlay.addEventListener("click",function(ev){if(ev.target===overlay)closeDetail();});
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeDetail();});
 
@@ -1263,10 +1325,10 @@ document.getElementById("flash").addEventListener("click",function(){
  if(back)back.setAttribute("aria-hidden",this.classList.contains("flipped")?"false":"true");
 });
 document.getElementById("knowBtn").onclick=function(){
- if(deckIdx<deck.length){recordSrs(deck[deckIdx],true);markStudyDay();learned.add(keyOf(deck[deckIdx]));saveSet("shobdo-learned",learned);deckKnown++;deckIdx++;showCard();renderList();renderProgress();}
+ if(deckIdx<deck.length){markRight(deck[deckIdx]);recordSrs(deck[deckIdx],true);markStudyDay();learned.add(keyOf(deck[deckIdx]));saveSet("shobdo-learned",learned);deckKnown++;deckIdx++;showCard();renderList();renderProgress();}
 };
 document.getElementById("dontBtn").onclick=function(){
- if(deckIdx<deck.length){recordSrs(deck[deckIdx],false);deckIdx++;showCard();}
+ if(deckIdx<deck.length){markWrong(deck[deckIdx]);recordSrs(deck[deckIdx],false);deckIdx++;showCard();}
 };
 document.getElementById("skipBtn").onclick=function(){if(deckIdx<deck.length){deckIdx++;showCard();}};
 newDeck();
@@ -1314,8 +1376,8 @@ function nextSpell(){
   if(!given){input.focus();return;}
   quiz.answered=true;quiz.total++;
   var ok=given===e[0].toLowerCase();
-  if(ok){quiz.score++;quiz.streak++;bumpQuizCorrect();learned.add(keyOf(e));saveSet("shobdo-learned",learned);}
-  else quiz.streak=0;
+  if(ok){quiz.score++;quiz.streak++;bumpQuizCorrect();learned.add(keyOf(e));saveSet("shobdo-learned",learned);markRight(e);}
+  else{quiz.streak=0;markWrong(e);}
   input.disabled=true;input.classList.add(ok?"ok":"bad");
   document.getElementById("spellCheck").disabled=true;
   var ex=exampleFor(e);
@@ -1324,7 +1386,7 @@ function nextSpell(){
    '<div style="margin-top:6px">সঠিক শব্দ: <b style="font-size:22px">'+esc(e[0])+'</b> '+esc(e[4])+
    ' <button class="abtn small" id="spellAudio">🔊 শুনো</button>'+
    ' <button class="abtn small" id="spellSlow">🐢 ধীরে</button></div>'+
-   '<div class="exen" style="margin-top:8px">'+esc(ex.en)+'</div><div class="exbn">'+esc(ex.bn)+'</div></div>'+
+   '<div class="exen" style="margin-top:8px">'+esc(ex.en)+'</div><div class="exbn">'+esc(ex.bn)+'</div>'+explainHTML(e)+'</div>'+
    '<div class="deckrow"><button class="deckbtn know" id="nextQ">পরের প্রশ্ন →</button>'+
    '<button class="deckbtn next" id="openQ">শব্দটি বিস্তারিত দেখো</button></div>';
   document.getElementById("spellAudio").onclick=function(){speak(e[0],"en-GB");};
@@ -1366,8 +1428,8 @@ function nextQuiz(){
   b.onclick=function(){
    if(quiz.answered)return;quiz.answered=true;quiz.total++;
    var ok=b.getAttribute("data-v")===correct;
-   if(ok){quiz.score++;quiz.streak++;bumpQuizCorrect();learned.add(keyOf(e));saveSet("shobdo-learned",learned);}
-   else quiz.streak=0;
+   if(ok){quiz.score++;quiz.streak++;bumpQuizCorrect();learned.add(keyOf(e));saveSet("shobdo-learned",learned);markRight(e);}
+   else{quiz.streak=0;markWrong(e);}
    document.querySelectorAll("#quizBody .opt").forEach(function(x){
      x.disabled=true;
      if(x.getAttribute("data-v")===correct)x.classList.add("correct");
@@ -1376,7 +1438,7 @@ function nextQuiz(){
    var ex=exampleFor(e);
    document.getElementById("quizFeed").innerHTML=
     '<div class="d-ex" style="margin-top:16px"><b>'+(ok?"✅ সঠিক!":"❌ ভুল। সঠিক অর্থ: "+esc(fieldsOf(e).bn))+'</b>'+
-    '<div class="exen" style="margin-top:6px">'+esc(ex.en)+'</div><div class="exbn">'+esc(ex.bn)+'</div></div>'+
+    '<div class="exen" style="margin-top:6px">'+esc(ex.en)+'</div><div class="exbn">'+esc(ex.bn)+'</div>'+explainHTML(e)+'</div>'+
     '<div class="deckrow"><button class="deckbtn know" id="nextQ">পরের প্রশ্ন →</button>'+
     '<button class="deckbtn next" id="openQ">শব্দটি বিস্তারিত দেখো</button></div>';
    document.getElementById("nextQ").onclick=nextQuiz;
@@ -1452,6 +1514,7 @@ function renderProgress(){
   return '<div class="lvrow"><b>'+lv+'</b><div class="progressbar"><i style="width:'+p+'%"></i></div>'+
    '<span>'+bnNum(got)+" / "+bnNum(tot)+'</span></div>';
  }).join("");
+ if(typeof renderWrong==="function")renderWrong();
  var st=streakInfo();
  document.getElementById("streakStats").innerHTML=
   '<div class="bigstat"><div class="n">🔥 '+bnNum(st.current)+'</div><div class="l">দিনের ধারাবাহিকতা</div></div>'+
@@ -1800,6 +1863,195 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register("sw.js").catch(function(){});
  });
 }
+
+/* ---------- মডেল টেস্ট / আজকের চ্যালেঞ্জ / ভুল শব্দ ---------- */
+function seededRng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;
+ var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+ return((t^t>>>14)>>>0)/4294967296;};}
+function shuffledCopy(arr,rng){var a=arr.slice();
+ for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function uniqueWords(pool,n,rng){
+ var seen={},out=[],sh=shuffledCopy(pool,rng);
+ for(var i=0;i<sh.length&&out.length<n;i++){
+  if(!seen[sh[i][0]]&&fieldsOf(sh[i]).bn){seen[sh[i][0]]=1;out.push(sh[i]);}}
+ return out;}
+function makeExamQuestions(entries,rng){
+ return entries.map(function(e){
+  var correct=fieldsOf(e).bn.split(",")[0].trim();
+  var samePos=DATA.filter(function(x){return x[1]===e[1]&&x[0]!==e[0];});
+  var opts=[correct],guard=0;
+  while(opts.length<4&&guard++<300){
+   var src=guard<150?samePos:DATA;
+   var r=src[Math.floor(rng()*src.length)];
+   var v=fieldsOf(r).bn.split(",")[0].trim();
+   if(v&&opts.indexOf(v)<0)opts.push(v);}
+  return{e:e,correct:correct,opts:shuffledCopy(opts,rng)};});}
+var exam=null;
+function examEls(show){
+ document.getElementById("examBody").style.display=show?"block":"none";
+ ["quizCats","quizMeta","quizBody"].forEach(function(id){
+  document.getElementById(id).style.display=show?"none":"";});
+ document.querySelector(".quizmodes").style.display=show?"none":"";
+ document.querySelector(".modecards").style.display=show?"none":"";}
+function stopExamTimer(){if(exam&&exam.timerId){clearInterval(exam.timerId);exam.timerId=null;}}
+function exitExam(){stopExamTimer();exam=null;examEls(false);renderExamCards();}
+function fmtTime(sec){sec=Math.max(0,Math.round(sec));
+ return bnNum(Math.floor(sec/60))+" মিনিট "+bnNum(sec%60)+" সেকেন্ড";}
+function modelBest(){try{return JSON.parse(localStorage.getItem("shobdo-model-best")||"{}");}catch(e){return{};}}
+function dailyState(){try{return JSON.parse(localStorage.getItem("shobdo-daily")||"null");}catch(e){return null;}}
+function renderExamCards(){
+ var best=modelBest(),parts=[];
+ [25,50].forEach(function(n){if(best[n]!=null)parts.push(bnNum(n)+" MCQ-তে সেরা: "+bnNum(best[n])+"/"+bnNum(n));});
+ document.getElementById("modelBest").textContent=parts.length?parts.join(" · "):"";
+ var d=dailyState(),today=todayStr();
+ document.getElementById("dailyState").textContent=
+  (d&&d.date===today)?"✅ আজ শেষ — স্কোর "+bnNum(d.score)+"/"+bnNum(d.total):"আজ এখনো বাকি আছে";
+}
+function startExam(kind,entries,limitSec){
+ var rng=kind==="daily"?seededRng(hash("daily-opts-"+todayStr())):Math.random;
+ exam={kind:kind,qs:makeExamQuestions(entries,rng),idx:0,answers:[],
+  start:Date.now(),limit:limitSec||0,timerId:null};
+ examEls(true);renderExamQ();
+ if(limitSec){
+  exam.timerId=setInterval(function(){
+   var left=exam.limit-(Date.now()-exam.start)/1000;
+   var el=document.getElementById("examTimer");
+   if(el)el.textContent="⏱️ বাকি: "+fmtTime(left);
+   if(left<=0)finishExam(true);
+  },500);}}
+function examTitle(){
+ return exam.kind==="model"?"📝 মডেল টেস্ট":exam.kind==="daily"?"🌅 আজকের চ্যালেঞ্জ":"🎯 ভুল শব্দের কুইজ";}
+function renderExamQ(){
+ var q=exam.qs[exam.idx],e=q.e;
+ document.getElementById("examBody").innerHTML=
+  '<div class="examtop"><b>'+examTitle()+'</b>'+
+  '<span class="stat">প্রশ্ন <b>'+bnNum(exam.idx+1)+" / "+bnNum(exam.qs.length)+'</b></span>'+
+  (exam.limit?'<span class="examtimer" id="examTimer">⏱️ বাকি: '+fmtTime(exam.limit-(Date.now()-exam.start)/1000)+'</span>':"")+
+  '<button class="chip" id="examExit">✕ বের হও</button></div>'+
+  '<div class="progressbar"><i style="width:'+Math.round(exam.idx/exam.qs.length*100)+'%"></i></div>'+
+  '<p class="quiz-q"><span class="qw">'+esc(e[0])+'</span>'+esc(e[4])+" · "+POS_SHORT[e[1]]+" · "+e[2]+
+  ' <button class="abtn small" id="examAudio">🔊 শুনো</button><br>এই শব্দের বাংলা অর্থ কোনটি?</p>'+
+  '<div class="opts">'+q.opts.map(function(o){
+    return '<button class="opt" data-v="'+esc(o)+'">'+esc(o)+'</button>';}).join("")+"</div>";
+ document.getElementById("examExit").onclick=exitExam;
+ document.getElementById("examAudio").onclick=function(){speak(e[0],"en-GB");};
+ document.querySelectorAll("#examBody .opt").forEach(function(b){
+  b.onclick=function(){
+   exam.answers[exam.idx]=b.getAttribute("data-v");
+   exam.idx++;
+   if(exam.idx>=exam.qs.length)finishExam(false);else renderExamQ();};});}
+function finishExam(timedOut){
+ if(!exam)return;stopExamTimer();
+ var taken=(Date.now()-exam.start)/1000,score=0,wrong=[];
+ exam.qs.forEach(function(q,i){
+  var given=exam.answers[i];
+  if(given===q.correct){score++;markRight(q.e);
+   learned.add(keyOf(q.e));}
+  else{wrong.push({q:q,given:given});markWrong(q.e);}});
+ saveSet("shobdo-learned",learned);markStudyDay();
+ var kind=exam.kind,total=exam.qs.length;
+ if(kind==="model"){
+  var best=modelBest();
+  if(best[total]==null||score>best[total]){best[total]=score;
+   try{localStorage.setItem("shobdo-model-best",JSON.stringify(best));}catch(e){}}}
+ if(kind==="daily"){
+  try{localStorage.setItem("shobdo-daily",
+   JSON.stringify({date:todayStr(),score:score,total:total}));}catch(e){}}
+ document.getElementById("examBody").innerHTML=
+  '<div class="examtop"><b>'+examTitle()+" — রেজাল্ট</b>"+
+  '<button class="chip" id="examExit">✕ বন্ধ করো</button></div>'+
+  '<div class="bigstats">'+
+  '<div class="bigstat"><div class="n">'+bnNum(score)+" / "+bnNum(total)+'</div><div class="l">স্কোর</div></div>'+
+  '<div class="bigstat"><div class="n">'+bnNum(Math.round(score/total*100))+'%</div><div class="l">সঠিক হার</div></div>'+
+  '<div class="bigstat"><div class="n">'+fmtTime(taken)+'</div><div class="l">সময় লেগেছে</div></div></div>'+
+  (timedOut?'<p class="sub">⏱️ সময় শেষ হয়ে গেছে, তাই টেস্ট শেষ করা হলো।</p>':"")+
+  (wrong.length?'<div class="d-label">❌ ভুল উত্তরগুলো ('+bnNum(wrong.length)+'টি) — এগুলো ভুল শব্দের তালিকায় যোগ হয়েছে</div>'+
+   wrong.map(function(w){
+    return '<div class="d-ex" style="margin:10px 0"><b>'+esc(w.q.e[0])+'</b> '+esc(w.q.e[4])+
+     '<div>তোমার উত্তর: '+(w.given?esc(w.given):"— (দেওয়া হয়নি)")+"</div>"+
+     explainHTML(w.q.e)+
+     '<button class="abtn small exam-open" data-key="'+esc(keyOf(w.q.e))+'">শব্দটি বিস্তারিত দেখো</button></div>';
+   }).join("")
+   :'<p class="sub">🎉 সবগুলো সঠিক! দারুণ!</p>')+
+  '<div class="deckrow"><button class="deckbtn know" id="examAgain">আবার দাও</button>'+
+  '<button class="deckbtn next" id="examBack">কুইজে ফিরো</button></div>';
+ document.getElementById("examExit").onclick=exitExam;
+ document.getElementById("examBack").onclick=exitExam;
+ document.getElementById("examAgain").onclick=function(){
+  if(kind==="model")showModelSetup();
+  else if(kind==="daily"){exitExam();}
+  else startWrongQuiz();};
+ document.querySelectorAll("#examBody .exam-open").forEach(function(b){
+  b.onclick=function(){openDetail(b.getAttribute("data-key"));};});
+ exam=null;renderExamCards();renderProgress();}
+function showModelSetup(){
+ examEls(true);
+ document.getElementById("examBody").innerHTML=
+  '<div class="examtop"><b>📝 মডেল টেস্ট</b><button class="chip" id="examExit">✕ বের হও</button></div>'+
+  '<p class="sub">ক্যাটাগরি: বর্তমানে কুইজে বেছে নেওয়া ক্যাটাগরি থেকে প্রশ্ন আসবে। প্রতি প্রশ্নে ৩০ সেকেন্ড করে সময়। মাঝখানে সঠিক/ভুল জানানো হবে না — শেষে রেজাল্ট ও ভুলের ব্যাখ্যা পাবে।</p>'+
+  '<div class="deckrow" style="justify-content:flex-start">'+
+  '<button class="deckbtn know" id="model25">২৫ MCQ · ১২.৫ মিনিট</button>'+
+  '<button class="deckbtn know" id="model50">৫০ MCQ · ২৫ মিনিট</button></div>';
+ document.getElementById("examExit").onclick=exitExam;
+ [25,50].forEach(function(n){
+  document.getElementById("model"+n).onclick=function(){
+   startExam("model",uniqueWords(poolFor(getQuizCat()),n,Math.random),n*30);};});}
+function startDaily(){
+ var d=dailyState(),today=todayStr();
+ if(d&&d.date===today){
+  examEls(true);
+  document.getElementById("examBody").innerHTML=
+   '<div class="examtop"><b>🌅 আজকের চ্যালেঞ্জ</b><button class="chip" id="examExit">✕ বন্ধ করো</button></div>'+
+   '<p class="sub">✅ আজকের চ্যালেঞ্জ শেষ — স্কোর <b>'+bnNum(d.score)+" / "+bnNum(d.total)+
+   '</b>। কাল আবার নতুন ১০টি শব্দ আসবে। 🔥</p>';
+  document.getElementById("examExit").onclick=exitExam;return;}
+ var rng=seededRng(hash("daily-"+today));
+ startExam("daily",uniqueWords(DATA,10,rng),0);}
+function wrongEntries(){
+ return DATA.filter(function(e){return wrongWords.has(keyOf(e));});}
+function renderWrong(){
+ var list=document.getElementById("wrongList");if(!list)return;
+ var entries=wrongEntries();
+ document.getElementById("wrongInfo").textContent=entries.length?
+  "মোট "+bnNum(entries.length)+"টি ভুল শব্দ — সঠিক উত্তর দিলেই তালিকা থেকে সরে যাবে।":
+  "এখনো কোনো ভুল শব্দ নেই। কুইজ/ফ্ল্যাশকার্ডে ভুল হলে এখানে জমা হবে।";
+ list.innerHTML=entries.slice(0,100).map(function(e){
+  return '<div class="wrongrow"><div><span class="ww">'+esc(e[0])+'</span> '+
+   '<span class="wb">'+esc(e[4])+" · "+POS_SHORT[e[1]]+" · "+e[2]+"</span>"+
+   '<div class="wb">'+esc(fieldsOf(e).bn)+'</div></div>'+
+   '<div><button class="chip wrong-open" data-key="'+esc(keyOf(e))+'">দেখো</button> '+
+   '<button class="chip wrong-remove" data-key="'+esc(keyOf(e))+'">✕ সরাও</button></div></div>';
+ }).join("")+(entries.length>100?'<p class="sub">আরও '+bnNum(entries.length-100)+'টি আছে…</p>':"");
+ list.querySelectorAll(".wrong-open").forEach(function(b){
+  b.onclick=function(){openDetail(b.getAttribute("data-key"));};});
+ list.querySelectorAll(".wrong-remove").forEach(function(b){
+  b.onclick=function(){wrongWords.delete(b.getAttribute("data-key"));
+   saveSet("shobdo-wrong",wrongWords);renderWrong();};});}
+function startWrongQuiz(){
+ var entries=wrongEntries();
+ if(!entries.length){alert("ভুল শব্দের তালিকা খালি — আগে কুইজ দাও!");return;}
+ document.querySelector('#bottomNav button[data-view="quiz"]').click();
+ startExam("wrong",uniqueWords(entries,Math.min(entries.length,50),Math.random),0);}
+document.getElementById("modelCard").onclick=showModelSetup;
+document.getElementById("dailyCard").onclick=startDaily;
+document.getElementById("wrongPracticeQuiz").onclick=startWrongQuiz;
+document.getElementById("wrongPracticeCards").onclick=function(){
+ var entries=wrongEntries();
+ if(!entries.length){alert("ভুল শব্দের তালিকা খালি — আগে কুইজ দাও!");return;}
+ deck=shuffledCopy(entries,Math.random);deckIdx=0;deckKnown=0;
+ document.querySelector('#bottomNav button[data-view="cards"]').click();
+ showCard();};
+document.getElementById("wrongClear").onclick=function(){
+ if(!wrongWords.size)return;
+ if(confirm("সব ভুল শব্দ মুছে ফেলবে?")){wrongWords.clear();
+  saveSet("shobdo-wrong",wrongWords);renderWrong();}};
+function openFromHash(){
+ var m=location.hash.match(/^#word=(.+)$/);if(!m)return;
+ var w;try{w=decodeURIComponent(m[1]).toLowerCase();}catch(e){return;}
+ var hit=DATA.filter(function(x){return x[0].toLowerCase()===w;})[0];
+ if(hit)openDetail(keyOf(hit));}
+window.addEventListener("hashchange",openFromHash);
+renderExamCards();renderWrong();openFromHash();
 
 renderList();renderFavs();renderProgress();
 </script>
