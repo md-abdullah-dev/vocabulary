@@ -345,6 +345,9 @@ nav.bottom button{font-size:10.5px}
 .cat[data-cat="J"].on{border-color:var(--violet);background:var(--violet-soft)}
 .cat[data-cat="F"].on{border-color:var(--rose);background:var(--rose-soft)}
 .cat[data-cat="O"].on{border-color:var(--amber);background:var(--amber-soft)}
+.histbtn{flex:0 0 auto;width:42px;height:42px;border-radius:13px;background:var(--teal-soft);font-size:19px;display:grid;place-items:center}
+.histbtn.on{background:var(--teal);color:#fff}
+.histbtn:active{transform:scale(.94)}
 /* মোবাইলে সবকিছু এক পৃষ্ঠায় / mobile-friendly (Abdullah 2026-12-19) */
 @media(max-width:719px){
  .sheet{max-height:100dvh;padding:6px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -475,6 +478,7 @@ nav.bottom button{font-size:10.5px}
       <div class="searchbar">
         <span class="mag">🔍</span>
         <input id="search" type="search" autocomplete="off" placeholder="শব্দ খুঁজুন… যেমন: achieve / অর্জন">
+        <button class="histbtn" id="histBtn" aria-label="খোঁজার ইতিহাস" title="খোঁজার ইতিহাস">🕘</button>
         <button class="randbtn" id="randBtn">🎲 এলোমেলো</button>
       </div>
       <div class="suggest" id="suggest"></div>
@@ -945,13 +949,16 @@ function addRecent(q){
  recents.unshift(q);recents=recents.slice(0,8);saveRecents();renderRecent();
 }
 function renderRecent(){
- var show=recents.length&&!searchEl.value.trim();
+ var show=window.__histOpen&&!searchEl.value.trim();
  recentEl.classList.toggle("open",!!show);
  if(!show){recentEl.innerHTML="";return;}
+ if(!recents.length){recentEl.innerHTML='<span class="rl">🕘 এখনো কোনো খোঁজার ইতিহাস নেই</span>';return;}
  recentEl.innerHTML='<span class="rl">🕘 সাম্প্রতিক খোঁজ:</span>'+
   recents.map(function(q){return '<button class="rchip" data-q="'+esc(q)+'">'+esc(q)+'</button>';}).join("")+
   '<button class="rclear" id="recentClear">মুছে ফেলো</button>';
 }
+document.getElementById("histBtn").onclick=function(){
+ window.__histOpen=!window.__histOpen;this.classList.toggle("on",!!window.__histOpen);renderRecent();};
 recentEl.addEventListener("click",function(ev){
  if(ev.target.id==="recentClear"){recents=[];saveRecents();renderRecent();return;}
  var b=ev.target.closest(".rchip");if(!b)return;
