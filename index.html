@@ -507,6 +507,24 @@ html,body{overflow-y:auto;height:auto}body{overscroll-behavior-y:contain}
 @media (display-mode:standalone){
   header{padding-top:max(12px,env(safe-area-inset-top))}
 }
+
+/* nav always front + smooth app */
+nav.bottom{position:fixed!important;left:0;right:0;bottom:0;z-index:999!important;transform:translateZ(0);will-change:transform}
+.view.on{animation:viewin .22s ease both}
+@keyframes viewin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+html{scroll-behavior:smooth}
+.wcard,.modecard,.opt,.chip{transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+
+/* nav labels clear */
+nav.bottom .in{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+nav.bottom button{min-width:0;overflow:hidden;padding:8px 1px 7px!important;font-size:10.5px!important;white-space:nowrap;text-overflow:ellipsis}
+nav.bottom button .ni{font-size:20px!important;line-height:1.15}
+@media (max-width:380px){nav.bottom button{font-size:9.5px!important}nav.bottom button .ni{font-size:18px!important}}
+
+/* nav bg color */
+nav.bottom{background:linear-gradient(135deg,#0f766e,#115e59)!important}
+nav.bottom button{color:rgba(255,255,255,.78)!important}
+nav.bottom button.on{color:#fff!important;background:rgba(255,255,255,.18)!important}
 </style>
 </head>
 <body>
@@ -697,7 +715,7 @@ html,body{overflow-y:auto;height:auto}body{overscroll-behavior-y:contain}
   <button data-view="dict" class="on"><span class="ni">📖</span>অভিধান</button>
   <button data-view="quiz"><span class="ni">🎯</span>কুইজ</button>
   <button data-view="cards"><span class="ni">🃏</span>ফ্ল্যাশকার্ড</button>
-  <button data-view="seq"><span class="ni">📚</span>একটার পর একটা</button>
+  <button data-view="seq"><span class="ni">📚</span>পরপর পড়ো</button>
   <button data-view="verbs"><span class="ni">🔤</span>ক্রিয়ার রূপ</button>
   <button data-view="progress"><span class="ni">📈</span>অগ্রগতি</button>
 </div></nav>
