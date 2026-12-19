@@ -893,8 +893,16 @@ function filtered(){
   }
   return true;
  }).sort(function(a,b){
-  if(q){var as=a[0].indexOf(q)===0?0:1,bs=b[0].indexOf(q)===0?0:1;if(as!==bs)return as-bs;}
-  return a[0]<b[0]?-1:(a[0]>b[0]?1:0);
+  if(q){var as=a[0].indexOf(q)===0?0:1,bs=b[0].indexOf(q)===0?0:1;if(as!==bs)return as-bs;
+   return a[0]<b[0]?-1:(a[0]>b[0]?1:0);}
+  if(state.letter!=="all")return a[0]<b[0]?-1:(a[0]>b[0]?1:0);
+  /* শেখা শব্দ পেছনে চলে যায় — home page-এ নতুন শব্দ আসে */
+  var la=learned.has(keyOf(a))?1:0,lb=learned.has(keyOf(b))?1:0;
+  if(la!==lb)return la-lb;
+  /* প্রতিদিন শব্দের ক্রম বদলায় — home page-এ রোজ নতুন ৩০টা */
+  var d=new Date(),seed=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+  var ha=hash(seed+"|"+a[0]+"|"+a[1]),hb=hash(seed+"|"+b[0]+"|"+b[1]);
+  return ha<hb?-1:(ha>hb?1:0);
  });
 }
 function badges(e){
@@ -914,7 +922,7 @@ function cardHTML(e){
   '<span class="def" style="display:block">'+esc(f.def)+'</span></button>';
 }
 var listEl=document.getElementById("list");
-var LIST_PER_PAGE=100;
+var LIST_PER_PAGE=30;
 function pageNumbers(cur,pages){
  var set={},out=[];
  [1,pages,cur-2,cur-1,cur,cur+1,cur+2].forEach(function(x){
