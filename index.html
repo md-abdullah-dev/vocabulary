@@ -340,6 +340,80 @@ nav.bottom button{font-size:10.5px}
 .vpager .chip:disabled{opacity:.4;cursor:default}
 .examfilters{margin-top:10px}
 .sharebtn{border-color:var(--violet);color:var(--violet)}
+/* মোবাইলে সবকিছু এক পৃষ্ঠায় / mobile-friendly (Abdullah 2026-12-19) */
+@media(max-width:719px){
+ .sheet{max-height:100dvh;padding:6px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .grab{margin:2px auto 8px}
+ .d-word{font-size:29px;line-height:1.15}
+ .d-ipa{font-size:15px;margin-top:1px}
+ .d-meta{margin-top:5px;gap:5px}
+ .badge{font-size:10.5px;padding:1px 8px}
+ .closebtn{width:36px;height:36px;border-radius:11px;font-size:16px}
+ .d-sec{margin-top:10px}
+ .d-label{font-size:12px;margin-bottom:2px}
+ .audio-row{gap:6px;margin-top:4px}
+ .abtn{flex:1 1 auto;justify-content:center;padding:8px 8px;font-size:13.5px;gap:4px;white-space:nowrap}
+ .abtn.small{padding:8px 8px;font-size:13px}
+ .d-bn{font-size:19px;line-height:1.35}
+ .d-def{font-size:15px;line-height:1.45}
+ .d-ex{padding:10px 12px;border-radius:13px;margin-top:4px}
+ .d-ex .exen{font-size:15px;line-height:1.4}
+ .d-ex .exbn{font-size:14px;margin-top:3px;line-height:1.4}
+ .synrow{gap:6px;margin-top:3px}
+ .synchip{padding:5px 11px;font-size:13.5px;min-height:32px}
+ .forms{font-size:13.5px}
+ .d-actions{gap:7px;margin-top:14px}
+ .actbtn{min-width:0;padding:10px 6px;font-size:13.5px;border-radius:12px}
+ .extlinks{gap:7px;margin-top:8px}
+ .extlinks a{min-width:0;padding:9px 6px;font-size:13.5px;border-radius:12px}
+ .panel{padding:16px 14px;border-radius:18px;margin-top:12px}
+ .panel h2{font-size:20px}
+ .panel .sub{font-size:14px;margin-bottom:10px}
+ .searchbar{padding:4px 6px 4px 12px;border-radius:15px}
+ .searchbar input{font-size:16px;min-height:40px}
+ .randbtn{padding:0 12px;min-height:40px;font-size:14px}
+ .chip{padding:4px 11px;font-size:13px;min-height:34px}
+ .wcard{padding:12px 14px}
+ .wcard .w{font-size:21px}
+ .wcard .ipa{font-size:13.5px}
+ .wcard .bn{font-size:15.5px}
+ .wcard .def{font-size:13px}
+ .list{gap:8px}
+ .vtable{font-size:13.5px}
+ .vtable th{font-size:12px;padding:6px 4px}
+ .vtable td{padding:7px 4px}
+ .vtable .vpron{font-size:12px}
+ .vpager{gap:5px}
+ .vpager .chip{min-width:40px;min-height:40px;padding:6px 10px}
+ .badgegrid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+ .achv{padding:10px 6px}
+ .achv .ai{font-size:24px}
+ .streakrow{gap:8px}
+ .flash-inner{min-height:260px}
+ .face{padding:18px}
+ .face .fw{font-size:36px}
+ .face .fbn{font-size:23px}
+ .deckbtn{padding:11px 20px;font-size:15px}
+ .seqcard{padding:16px;border-radius:18px}
+ .seqnav button{padding:12px 8px;font-size:15px;min-height:50px}
+ nav.bottom button{font-size:10px}
+ .vsearch{padding:11px 14px;font-size:16px}
+ /* কুইজ: মোবাইলে এক পৃষ্ঠায়, উপরের বোতামগুলো হালকা ছোট */
+ #view-quiz .panel{padding:14px 13px;margin-top:10px}
+ #view-quiz h2{font-size:19px}
+ #view-quiz .sub{font-size:13.5px;margin-bottom:6px}
+ .quizmodes{gap:6px;margin:8px 0 0}
+ .quizmodes .chip{min-height:34px;padding:5px 12px;font-size:13px}
+ #quizCats{gap:5px;margin:8px 0 2px}
+ #quizCats .chip{padding:3px 10px;font-size:12.5px;min-height:31px}
+ #quizCats .flabel{font-size:12.5px}
+ .quizmeta{gap:6px;margin-top:6px}
+ .quizmeta .chip{padding:3px 10px;font-size:12.5px;min-height:30px}
+ .quiz-q{font-size:16px;margin:8px 0 2px}
+ .quiz-q .qw{font-size:29px;line-height:1.15}
+ .opts{gap:8px;margin-top:12px}
+ .opt{padding:11px 12px;font-size:15px;min-height:48px;border-radius:13px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -481,19 +555,12 @@ nav.bottom button{font-size:10.5px}
       <div class="d-label" style="margin-top:18px">লেভেল অনুযায়ী শেখা</div>
       <div id="levelProgress"></div>
       <div class="deckrow" style="justify-content:flex-start">
-        <button class="deckbtn know" id="exportBtn">⬇️ অগ্রগতি রপ্তানি (Export)</button>
-        <button class="deckbtn next" id="importBtn">⬆️ অগ্রগতি আমদানি (Import)</button>
-        <input type="file" id="importFile" accept=".json,application/json" style="display:none">
         <button class="deckbtn next" id="resetBtn">অগ্রগতি মুছে ফেলো</button>
-        <p class="sub" id="backupMsg" style="width:100%"></p>
       </div>
     </div>
   </main>
 
   <footer>
-    শব্দতালিকা: Oxford 3000–5000 ধাঁচের মূল শব্দভান্ডার ও Academic Word List (IELTS) থেকে সাজানো।<br>
-    বাংলা অর্থ: উন্মুক্ত BengaliDictionary (Minhas Kamal) ও MUSE অভিধান থেকে অভিযোজিত · ইংরেজি অর্থ ও সমার্থক: Princeton WordNet।<br>
-    প্রতিটি শব্দে Oxford ও Cambridge-এ সরাসরি দেখার লিংক আছে।<br>
     শব্দভান্ডার • <a href="https://md-abdullah-dev.github.io/mdabdullah/" target="_blank" rel="noopener">মোঃ আব্দুল্লাহ</a>
   </footer>
 </div>
@@ -1355,40 +1422,6 @@ document.getElementById("resetBtn").onclick=function(){
  renderProgress();renderFavs();renderList();
 };
 
-
-
-/* ---------- অগ্রগতি রপ্তানি / আমদানি ---------- */
-document.getElementById("exportBtn").onclick=function(){
- var data={};
- for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
-  if(k&&k.indexOf("shobdo-")===0)data[k]=localStorage.getItem(k);}
- var blob=new Blob([JSON.stringify({app:"shobdobhandar",version:2,exported:new Date().toISOString(),data:data},null,1)],{type:"application/json"});
- var a=document.createElement("a");a.href=URL.createObjectURL(blob);
- a.download="shobdobhandar-progress.json";document.body.appendChild(a);a.click();
- setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
- document.getElementById("backupMsg").textContent="✅ অগ্রগতির ফাইল ডাউনলোড হয়েছে। অন্য ফোন/ব্রাউজারে আমদানি করে নিতে পারবে।";
-};
-document.getElementById("importBtn").onclick=function(){document.getElementById("importFile").click();};
-document.getElementById("importFile").addEventListener("change",function(ev){
- var file=ev.target.files[0];if(!file)return;
- var reader=new FileReader();
- reader.onload=function(){
-  try{
-   var obj=JSON.parse(reader.result);
-   if(!obj||obj.app!=="shobdobhandar"||!obj.data||typeof obj.data!=="object")throw new Error("bad");
-   var keys=Object.keys(obj.data).filter(function(k){return k.indexOf("shobdo-")===0;});
-   if(!keys.length)throw new Error("empty");
-   if(!confirm("আমদানি করলে বর্তমান অগ্রগতি এই ফাইলের অগ্রগতি দিয়ে বদলে যাবে। চালিয়ে যাবে?"))return;
-   keys.forEach(function(k){localStorage.setItem(k,String(obj.data[k]));});
-   alert("✅ অগ্রগতি আমদানি হয়েছে। অ্যাপ আবার লোড হচ্ছে…");
-   location.reload();
-  }catch(e){
-   document.getElementById("backupMsg").textContent="❌ এই ফাইলটি সঠিক অগ্রগতির ফাইল নয়।";
-  }
- };
- reader.readAsText(file);
- ev.target.value="";
-});
 
 /* ---------- sequential study: একটার পর একটা ---------- */
 var seqState={cat:"all",idx:{all:0,I:0,H:0,G:0},shuffle:false,seed:1,auto:false};
