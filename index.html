@@ -483,6 +483,30 @@ nav.bottom button{font-size:10.5px}
 .wrongrow .ww{font-weight:700;font-size:17px}
 .wrongrow .wb{color:var(--muted);font-size:14.5px}
 .explain{margin-top:8px;font-size:15.5px;line-height:1.6}
+
+/* ===== mobile app feel ===== */
+*{-webkit-tap-highlight-color:transparent}
+html,body{overflow-y:auto;height:auto}body{overscroll-behavior-y:contain}
+@media (max-width:760px){
+  .wrap{padding:0 12px}
+  header{position:sticky;top:0;z-index:50;margin:0 -12px;padding:12px 12px 8px;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line)}
+  header h1{font-size:26px}
+  .tagline{font-size:12.5px}
+  nav.bottom{border-top:none;border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(13,60,56,.18)}
+  nav.bottom button{position:relative;border-radius:14px;margin:6px 2px 2px;min-height:54px;transition:background .18s,color .18s,transform .12s}
+  nav.bottom button:active{transform:scale(.94)}
+  nav.bottom button.on{color:var(--teal);background:var(--teal-soft)}
+  nav.bottom button.on .ni{transform:translateY(-1px) scale(1.12)}
+  nav.bottom button .ni{transition:transform .18s}
+  .wcard,.panel,.modecard{border-radius:20px}
+  .opt{border-radius:16px}
+  button:active{transform:scale(.98)}
+}
+@media (display-mode:standalone){
+  header{padding-top:max(12px,env(safe-area-inset-top))}
+}
 </style>
 </head>
 <body>
