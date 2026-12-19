@@ -329,7 +329,7 @@ footer a{color:var(--teal);font-weight:700;text-decoration:underline;text-underl
 .badge.b-J{background:var(--violet-soft);color:var(--violet)}
 .badge.b-F{background:var(--rose-soft);color:var(--rose)}
 .badge.b-O{background:var(--amber-soft);color:var(--amber)}
-nav.bottom .in{grid-template-columns:repeat(7,1fr)}
+nav.bottom .in{grid-template-columns:repeat(6,1fr)}
 nav.bottom button{font-size:10.5px}
 .streakrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .badgegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0 4px}
@@ -493,7 +493,7 @@ nav.bottom button{font-size:10.5px}
         <h1>শব্দ<span class="accent">ভান্ডার</span></h1>
         <p class="tagline">ইংরেজি–বাংলা ডিকশনারি · উচ্চারণ, অর্থ, বাক্য — সব একসাথে</p>
       </div>
-      <button class="iconbtn" id="themeBtn" aria-label="ডার্ক মোড">🌙</button>
+      <div style="display:flex;gap:8px;align-items:center"><button class="iconbtn" id="favBtn" aria-label="প্রিয় শব্দ" title="প্রিয় শব্দ">⭐</button><button class="iconbtn" id="themeBtn" aria-label="ডার্ক মোড">🌙</button></div>
     </div>
     <div class="stats" id="topStats"></div>
   </header>
@@ -675,7 +675,6 @@ nav.bottom button{font-size:10.5px}
   <button data-view="cards"><span class="ni">🃏</span>ফ্ল্যাশকার্ড</button>
   <button data-view="quiz"><span class="ni">🎯</span>কুইজ</button>
   <button data-view="verbs"><span class="ni">🔤</span>ক্রিয়ার রূপ</button>
-  <button data-view="fav"><span class="ni">⭐</span>প্রিয়</button>
   <button data-view="progress"><span class="ni">📈</span>অগ্রগতি</button>
 </div></nav>
 
@@ -1822,6 +1821,12 @@ document.getElementById("bottomNav").addEventListener("click",function(ev){
  if(v==="verbs")renderVerbs();
  window.scrollTo({top:0,behavior:"smooth"});
 });
+
+document.getElementById("favBtn").onclick=function(){
+ document.querySelectorAll("#bottomNav button").forEach(function(x){x.classList.remove("on");});
+ document.querySelectorAll(".view").forEach(function(x){x.classList.toggle("on",x.id==="view-fav");});
+ renderFavs();window.scrollTo({top:0,behavior:"smooth"});
+};
 
 /* ---------- install popup (shown on entry) ---------- */
 var deferredPrompt=null,installShown=false,installDismissedSession=false;
